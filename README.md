@@ -124,12 +124,6 @@ The app can generate:
 - viva questions with concise model answers
 - interview questions with structured answer guidance
 
-## Repository Notes
-
-- The real `.env` file is intentionally ignored and should never be committed.
-- The `uploads/` and `outputs/` folders are runtime folders and are kept as lightweight placeholders in Git.
-- The project is designed for clean GitHub publishing with minimal generated artifacts.
-
 ## Future Improvements
 
 - Export to PDF or DOCX
