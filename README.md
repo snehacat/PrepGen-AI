@@ -1,589 +1,143 @@
-# 🧠 PrepGen AI - Intelligent Question Generation Assistant
+# PrepGen AI
 
-[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://python.org)
-[![Flask](https://img.shields.io/badge/Flask-3.0-green.svg)](https://flask.palletsprojects.com/)
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+A Flask-based AI question generation application that converts a topic, pasted text, or an uploaded PDF into structured MCQs, viva questions, and interview questions using prompt engineering with Groq or OpenAI.
 
-> Generate MCQs, Viva Questions, and Interview Questions from any topic or PDF using AI-powered Prompt Engineering
+## Overview
 
----
+PrepGen AI helps students, teachers, and interviewers generate assessment material quickly from source content. Users can provide a topic, paste text, or upload a PDF, then choose the question type, difficulty level, and number of questions.
 
-## 🎯 Project Name
+The app builds a dynamic prompt and sends it to the configured AI provider to return the requested output.
 
-**PrepGen AI**
+## Why this project exists
 
+This project demonstrates practical prompt engineering. Instead of using one fixed prompt, the application adjusts its prompt based on:
 
+- question type
+- difficulty
+- number of questions
+- optional custom instructions
 
-Problem It Solves
+That makes the project a strong example of AI-assisted content generation with a clean web interface.
 
-Students, teachers, and interviewers spend a lot of time creating questions from study material.
+## Features
 
-This AI automates that process.
+- Topic, manual text, and PDF input support
+- MCQ generation with answer options and explanations
+- Viva question generation with model answers
+- Interview question generation with structured answer guidance
+- Difficulty selection: Easy, Medium, Hard
+- Custom question count
+- Downloadable generated output
+- Feedback collection for improvement tracking
 
-Three Core Functions
-📌 Function 1 – MCQ Generator
+## Tech Stack
 
-User enters:
+- Python
+- Flask
+- PyMuPDF
+- Requests
+- python-dotenv
 
-Topic or
-PDF text
+## Project Structure
 
-Prompt:
+```text
+PrepGen/
++-- app.py                 # Flask entry point
++-- prompt_engine.py       # Prompt building and AI request flow
++-- pdf_reader.py          # PDF text extraction
++-- feedback.py            # Feedback CSV handling
++-- requirements.txt       # Python dependencies
++-- .env.example           # Template for environment variables
++-- .gitignore             # Ignore rules for secrets and local artifacts
++-- static/                # Frontend assets
++-- templates/             # HTML templates
++-- uploads/               # Runtime upload folder
++-- outputs/               # Runtime generated output folder
++-- README.md              # Project documentation
+```
 
-Generate 10 multiple-choice questions with four options and highlight the correct answer.
+## Setup
 
-Output
-Q1. What is Prompt Engineering?
+### 1. Clone the repository
 
-A.
-B.
-C.
-D.
+```bash
+git clone https://github.com/snehacat/PrepGen-AI.git
+cd PrepGen-AI
+```
 
-Answer: B
-Explanation: ...
-📌 Function 2 – Viva Question Generator
+### 2. Create and activate a virtual environment
 
-Prompt:
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+```
 
-Generate 10 viva questions with detailed answers based on the uploaded text.
+### 3. Install dependencies
 
-Output
-
-Q1.
-
-What is Retrieval-Augmented Generation?
-
-Answer:
-...
-📌 Function 3 – Interview Question Generator
-
-Prompt
-
-Generate interview questions of Easy, Medium and Hard difficulty with answers.
-
-Output
-
-Easy
-
-Medium
-
-Hard
-
-Answer
-
-Now notice something.
-
-The input remains the same.
-
-The prompt changes.
-
-The output changes completely.
-
-This is exactly what prompt engineering is about.
-
-The Prompt Engineering Part
-
-Your mentor asks for 3 prompts for each function.
-
-That's where this project shines.
-
-Function 1
-
-MCQ Generator
-
-Prompt 1
-Generate 10 MCQs with answers.
-Prompt 2
-Generate 15 conceptual MCQs suitable for undergraduate students.
-Prompt 3
-Generate difficult MCQs with explanations for every answer.
-
-Notice how each prompt changes:
-
-Number
-Audience
-Difficulty
-Explanation
-
-You can compare the outputs.
-
-Function 2
-
-Viva Generator
-
-Prompt 1
-
-Generate 10 viva questions.
-
-Prompt 2
-
-Generate viva questions that test conceptual understanding.
-
-Prompt 3
-
-Generate viva questions with follow-up questions and model answers.
-
-Again, each prompt leads to a different style of output.
-
-Function 3
-
-Interview Generator
-
-Prompt 1
-
-Generate HR interview questions.
-
-Prompt 2
-
-Generate technical interview questions.
-
-Prompt 3
-
-Generate scenario-based interview questions with ideal answers.
-This is the analysis you'll write
-
-Instead of saying
-
-Prompt 1 is better.
-
-You'll explain why.
-
-For example:
-
-Prompt	Output Analysis
-Generate 10 MCQs	Basic factual questions.
-Generate conceptual MCQs	Tests understanding rather than memorization.
-Generate difficult MCQs with explanations	Produces higher-quality questions and explains the reasoning, making it better for revision.
-
-Do the same for the other two functions.
-
-This demonstrates that prompt wording directly affects the quality and usefulness of the AI's response, which is the key lesson of prompt engineering.
-
-Features to add
-📄 Paste text or upload PDF
-🎯 Select Question Type (MCQ / Viva / Interview)
-📊 Difficulty Level (Easy / Medium / Hard)
-🔢 Number of Questions
-💾 Download as TXT or PDF
-👍 Feedback ("Was this helpful?")
-Why this is perfect for your internship
-
-Because it checks every requirement naturally:
-
-Internship Requirement	QuizForge AI
-AI Assistant	✅ Yes
-3 Distinct Functions	✅ MCQ, Viva, Interview
-3 Prompts per Function	✅ Easy to demonstrate
-Prompt Analysis	✅ Directly compare outputs from different prompts
-User Interface	✅ Flask or Streamlit
-Feedback Mechanism	✅ Yes/No or rating stored in a file
-Practical Use Case	✅ Students, teachers, trainers, interview preparation
-One suggestion to make it even more impressive
-
-Instead of asking users to choose only MCQ, Viva, or Interview, add a "Difficulty" dropdown:
-
-Easy
-Medium
-Hard
-
-Now your prompt can dynamically include:
-
-"Generate 10 hard-level interview questions with concise model answers based only on the uploaded content."
-
-This shows that your application doesn't just send a fixed prompt—it constructs prompts dynamically based on user choices, which is a strong demonstration of prompt engineering. That small addition can make your explanation to the mentor much stronger while keeping the project simple to build.
-
-So now tell me the Readme of PrepGen which contains eveything from folderstructure till what it is doing ,how why, and output must be...I will ask kiro to generate a simple version
-
-
-I think this has the potential to become a really strong internship project because it's:
-
-Small enough to finish in 1–2 days.
-Clearly demonstrates prompt engineering.
-Produces visible, useful outputs.
-Easy to explain in a demo.
-
-Here's a README specification that you can give to Kiro.
-
-🧠 PrepGen AI - Intelligent Question Generation Assistant
-
-Generate MCQs, Viva Questions, and Interview Questions from any topic or uploaded PDF using AI-powered Prompt Engineering.
-
-
-
-
-
-
-📚 What is PrepGen AI?
-
-PrepGen AI is an AI-powered Question Generation Assistant designed to help students, teachers, interviewers, and recruiters instantly generate high-quality questions from study material.
-
-Instead of manually creating questions, users simply provide a topic or upload a PDF, select the type of questions they need, and the AI generates well-structured questions along with answers.
-
-The project demonstrates how Prompt Engineering can guide an AI model to generate different outputs from the same input.
-
-🎯 Problem Statement
-
-Creating quality assessment material is time-consuming.
-
-Students need practice questions.
-
-Teachers need MCQs.
-
-Interviewers need technical questions.
-
-Recruiters need screening questions.
-
-PrepGen AI automates this process using Large Language Models.
-
-💡 Solution
-
-PrepGen AI analyzes user input and dynamically constructs optimized prompts for an AI model.
-
-Based on user selection, it generates
-
-Multiple Choice Questions
-Viva Questions
-Interview Questions
-
-with answers.
-
-🚀 Features
-✅ MCQ Generator
-
-Generate objective questions with
-
-Four options
-Correct answer
-Explanation
-✅ Viva Question Generator
-
-Generate
-
-Conceptual questions
-Model answers
-Follow-up viva questions
-✅ Interview Question Generator
-
-Generate
-
-HR Questions
-Technical Questions
-Scenario-Based Questions
-
-with ideal answers.
-
-✅ Difficulty Levels
-Easy
-Medium
-Hard
-✅ Custom Number of Questions
-
-Generate
-
-5
-10
-20
-Custom
-
-questions.
-
-✅ PDF Support
-
-Upload study material.
-
-AI extracts text and generates questions from document content.
-
-✅ Feedback System
-
-After generation
-
-User selects
-
-👍 Helpful
-
-👎 Not Helpful
-
-Feedback is stored inside
-
-feedback.csv
-🏗 Project Architecture
-                 +------------------+
-                 |     User         |
-                 +--------+---------+
-                          |
-                          v
-                  Flask Web Interface
-                          |
-        +-----------------+-----------------+
-        |                 |                 |
-        v                 v                 v
-   MCQ Generator     Viva Generator   Interview Generator
-        |                 |                 |
-        +-----------------+-----------------+
-                          |
-                  Prompt Builder Engine
-                          |
-                          v
-                  Groq / OpenAI LLM
-                          |
-                          v
-                  Generated Questions
-                          |
-                          v
-                Display + Feedback Logger
-📂 Folder Structure
-PrepGen-AI/
-
-│
-
-├── app.py
-├── prompt_engine.py
-├── pdf_reader.py
-├── feedback.py
-├── requirements.txt
-├── README.md
-├── feedback.csv
-├── .env
-│
-├── uploads/
-│      sample.pdf
-│
-├── templates/
-│      index.html
-│
-├── static/
-│      style.css
-│      script.js
-│
-├── outputs/
-│      generated_questions.txt
-│
-└── screenshots/
-       home.png
-       output.png
-⚙ Technologies Used
-
-Frontend
-
-HTML
-CSS
-JavaScript
-
-Backend
-
-Flask
-
-AI
-
-Groq API
-OpenAI API
-
-PDF Processing
-
-PyMuPDF
-
-Python Libraries
-
-python-dotenv
-requests
-pandas
-🔄 Workflow
-
-Step 1
-
-User uploads PDF
-
-OR
-
-Enters topic.
-
-↓
-
-Step 2
-
-Select
-
-MCQ
-Viva
-Interview
-
-↓
-
-Step 3
-
-Select
-
-Easy
-
-Medium
-
-Hard
-
-↓
-
-Step 4
-
-Select
-
-Number of Questions
-
-↓
-
-Step 5
-
-Prompt Builder creates optimized prompt.
-
-↓
-
-Step 6
-
-Prompt sent to LLM.
-
-↓
-
-Step 7
-
-AI generates questions.
-
-↓
-
-Step 8
-
-User gives feedback.
-
-↓
-
-Step 9
-
-Feedback saved.
-
-🧠 Prompt Engineering
-
-The same input can generate completely different outputs depending on the prompt.
-
-Function 1 — MCQ Generator
-Prompt 1
-
-Generate 10 MCQs with answers.
-
-Prompt 2
-
-Generate conceptual MCQs suitable for undergraduate students.
-
-Prompt 3
-
-Generate difficult MCQs with detailed explanations.
-
-Function 2 — Viva Generator
-Prompt 1
-
-Generate 10 viva questions.
-
-Prompt 2
-
-Generate conceptual viva questions.
-
-Prompt 3
-
-Generate viva questions with follow-up questions and model answers.
-
-Function 3 — Interview Generator
-Prompt 1
-
-Generate HR interview questions.
-
-Prompt 2
-
-Generate technical interview questions.
-
-Prompt 3
-
-Generate scenario-based interview questions with ideal answers.
-
-📊 Prompt Analysis
-
-Different prompts generate different styles of questions.
-
-Prompt	Result
-Simple Prompt	Basic factual questions
-Detailed Prompt	Conceptual questions
-Prompt with explanations	High-quality learning material
-Prompt with difficulty	Questions based on selected level
-
-This demonstrates how Prompt Engineering directly influences AI output.
-
-📸 Expected Output
-Home Page
-Upload PDF
-
-OR
-
-Enter Topic
-
-Question Type
-
-Difficulty
-
-Number of Questions
-
-Generate
-Generated Output
-Question 1
-
-Options
-
-Answer
-
-Explanation
-
-------------------------
-
-Question 2
-
-Options
-
-Answer
-
-Explanation
-Feedback
-Was this helpful?
-
-👍 Yes
-
-👎 No
-▶ Installation
-git clone https://github.com/yourusername/prepgen-ai.git
-
-cd prepgen-ai
-
+```bash
 pip install -r requirements.txt
+```
 
+### 4. Configure environment variables
+
+Copy the example file and add your API key:
+
+```bash
+copy .env.example .env
+```
+
+Then set one of the following in `.env`:
+
+```env
+GROQ_API_KEY=your_api_key_here
+# OR
+OPENAI_API_KEY=your_api_key_here
+```
+
+## Run the Application
+
+```bash
 python app.py
-🎯 Future Enhancements
-Bloom's Taxonomy based questions
-Export as PDF
-Export as DOCX
-Flashcard generation
-Difficulty prediction
-Topic-wise quizzes
-Multi-language support
-Voice input
-👨‍💻 Use Cases
-Students preparing for exams
-Teachers creating assessments
-College faculty
-Interview preparation
-Corporate training
-Competitive exam practice
-📜 License
+```
 
-MIT License
+Open the app in your browser at:
 
-One improvement I'd make before generating the code
+```text
+http://127.0.0.1:5000
+```
 
-Rather than asking users to upload only PDFs, allow them to choose either:
+## How it works
 
-Enter a topic (e.g., "Operating Systems")
-Paste text
-Upload a PDF
+1. The user provides a topic, text, or PDF.
+2. The backend reads the input content.
+3. The chosen question type and difficulty are used to build a structured prompt.
+4. The prompt is sent to the configured AI provider.
+5. The generated results are displayed in the UI.
+6. The output is saved to `outputs/generated_questions.txt`.
+7. User feedback is saved to `feedback.csv`.
+
+## Example Output
+
+The app can generate:
+
+- MCQ questions with four options and correct answers
+- viva questions with concise model answers
+- interview questions with structured answer guidance
+
+## Repository Notes
+
+- The real `.env` file is intentionally ignored and should never be committed.
+- The `uploads/` and `outputs/` folders are runtime folders and are kept as lightweight placeholders in Git.
+- The project is designed for clean GitHub publishing with minimal generated artifacts.
+
+## Future Improvements
+
+- Export to PDF or DOCX
+- Bloom's taxonomy-based question generation
+- Better feedback analytics
+- Multi-language support
+- Voice-based input support
+
+## License
+
+This project is intended for educational and demonstration use.
