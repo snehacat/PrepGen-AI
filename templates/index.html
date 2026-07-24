@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrepGen AI - Intelligent Question Generator Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Hero Header -->
+        <header>
+            <h1><i class="fa-solid fa-brain"></i> PrepGen AI</h1>
+            <p>AI Powered Intelligent Question Generation Assistant</p>
+        </header>
+
+        <!-- Main Workspace -->
+        <main style="display: flex; flex-direction: column; gap: 25px;">
+            <!-- Configuration Card -->
+            <section class="card">
+                <h3 class="card-title"><i class="fa-solid fa-sliders"></i> Configuration Panel</h3>
+                <form id="questionForm">
+                    <!-- Input Method Selection Tabs -->
+                    <div class="form-group">
+                        <label>📝 Input Method</label>
+                        <div class="radio-tabs">
+                            <label for="input_topic">
+                                <input type="radio" id="input_topic" name="input_type" value="topic" checked>
+                                <i class="fa-solid fa-tag"></i> Enter Topic
+                            </label>
+                            <label for="input_text">
+                                <input type="radio" id="input_text" name="input_type" value="text">
+                                <i class="fa-solid fa-align-left"></i> Paste Text
+                            </label>
+                            <label for="input_pdf">
+                                <input type="radio" id="input_pdf" name="input_type" value="pdf">
+                                <i class="fa-solid fa-file-pdf"></i> Upload PDF
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Topic Input -->
+                    <div class="form-group input-section" id="topicSection">
+                        <label for="topic_text">Target Topic</label>
+                        <input type="text" id="topic_text" name="topic_text" 
+                               placeholder="e.g., Database Management Systems, Operating Systems, Machine Learning">
+                    </div>
+
+                    <!-- Text Input -->
+                    <div class="form-group input-section" id="textSection" style="display: none;">
+                        <label for="manual_text">Study Material / Text Content</label>
+                        <textarea id="manual_text" name="manual_text" 
+                                  placeholder="Paste your textbooks, syllabus, notes, or article content here..."></textarea>
+                    </div>
+
+                    <!-- PDF Upload -->
+                    <div class="form-group input-section" id="pdfSection" style="display: none;">
+                        <label>Source PDF File</label>
+                        <div class="file-upload-box" onclick="document.getElementById('pdf_file').click();">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <p id="pdfNameText">Drag & drop your PDF or click to browse</p>
+                            <small>Maximum size limit: 16MB</small>
+                            <input type="file" id="pdf_file" name="pdf_file" accept=".pdf">
+                        </div>
+                    </div>
+
+                    <!-- Dropdowns Row -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <!-- Question Type -->
+                        <div class="form-group">
+                            <label for="question_type">🎯 Question Category</label>
+                            <select id="question_type" name="question_type" required>
+                                <option value="mcq">Multiple Choice Questions (MCQ)</option>
+                                <option value="viva">Viva & Verbal Questions</option>
+                                <option value="interview">Job Interview Questions</option>
+                            </select>
+                        </div>
+
+                        <!-- Difficulty Level -->
+                        <div class="form-group">
+                            <label for="difficulty">📊 Cognitive Difficulty</label>
+                            <select id="difficulty" name="difficulty" required>
+                                <option value="easy">Easy (Knowledge / Recall)</option>
+                                <option value="medium" selected>Medium (Application / Concept)</option>
+                                <option value="hard">Hard (Synthesis / Analysis)</option>
+                            </select>
+                        </div>
+
+                        <!-- Number of Questions -->
+                        <div class="form-group">
+                            <label for="num_questions">🔢 Quantity</label>
+                            <select id="num_questions" name="num_questions" required>
+                                <option value="5">5 Questions</option>
+                                <option value="10" selected>10 Questions</option>
+                                <option value="15">15 Questions</option>
+                                <option value="20">20 Questions</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Custom Prompt Instructions Optional Area -->
+                    <div class="form-group">
+                        <label for="custom_instructions"><i class="fa-solid fa-lightbulb"></i> Custom Prompt Instructions (Optional)</label>
+                        <textarea id="custom_instructions" name="custom_instructions" rows="4" 
+                                  placeholder="Examples:&#10;• Focus on normalization and SQL.&#10;• Generate scenario-based questions.&#10;• Make questions conceptual.&#10;• Avoid definition-based questions.&#10;• Include real-world examples.&#10;• Explain every answer."></textarea>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <button type="submit" class="btn-generate" id="generateBtn">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Assessment
+                    </button>
+                </form>
+            </section>
+
+            <!-- AI Pipeline Tracker Card -->
+            <section class="card" id="pipelineCard" style="display: none;">
+                <h3 class="card-title"><i class="fa-solid fa-gears"></i> AI Processing Pipeline</h3>
+                <div class="pipeline-container">
+                    <div class="pipeline-step" id="step_input">
+                        <div class="step-indicator"><i class="fa-solid fa-keyboard"></i></div>
+                        <div class="step-label">Parsing user inputs and content source...</div>
+                    </div>
+                    <div class="pipeline-step" id="step_prompt">
+                        <div class="step-indicator"><i class="fa-solid fa-code"></i></div>
+                        <div class="step-label">Initializing dynamic Prompt Builder Engine...</div>
+                    </div>
+                    <div class="pipeline-step" id="step_role">
+                        <div class="step-indicator"><i class="fa-solid fa-user-ninja"></i></div>
+                        <div class="step-label">Injecting LLM expert persona and system roleplay directives...</div>
+                    </div>
+                    <div class="pipeline-step" id="step_constraints">
+                        <div class="step-indicator"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="step-label">Applying cognitive, safety, and formatting constraints...</div>
+                    </div>
+                    <div class="pipeline-step" id="step_sending">
+                        <div class="step-indicator"><i class="fa-solid fa-paper-plane"></i></div>
+                        <div class="step-label">Transmitting prompt parameters to Groq/OpenAI APIs...</div>
+                    </div>
+                    <div class="pipeline-step" id="step_generating">
+                        <div class="step-indicator"><i class="fa-solid fa-spinner fa-spin"></i></div>
+                        <div class="step-label">LLM generating questions... (Awaiting tokens)</div>
+                    </div>
+                    <div class="pipeline-step" id="step_completed">
+                        <div class="step-indicator"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="step-label">Completed. Questions compiled successfully!</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Error Messages -->
+            <div id="errorMessage" class="error-message" style="display: none; border-left: 4px solid #dc3545;">
+                <i class="fa-solid fa-triangle-exclamation"></i> <span id="errorText"></span>
+            </div>
+
+            <!-- Dashboard Results Container -->
+            <div id="resultsSection" style="display: none; display: flex; flex-direction: column; gap: 25px;">
+                
+                <!-- Success Banner -->
+                <div style="background-color: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); padding: 15px; border-radius: 12px; font-weight: 500; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-circle-check" style="color: var(--success); font-size: 1.25rem;"></i>
+                    Success! Assessment generated in real-time.
+                </div>
+
+                <!-- Result Metrics Row -->
+                <div class="results-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Input Source</div>
+                        <div class="metric-value" id="metricSource">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Question Type</div>
+                        <div class="metric-value" id="metricType">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Difficulty</div>
+                        <div class="metric-value" id="metricDifficulty">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Questions</div>
+                        <div class="metric-value" id="metricCount">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Latency</div>
+                        <div class="metric-value" id="metricTime">-</div>
+                    </div>
+                </div>
+
+                <!-- Prompt Score Card -->
+                <div class="score-card">
+                    <div class="score-badge" id="scoreCircle">
+                        <div class="score-text">
+                            <span id="scoreVal">0</span>
+                            <span>/100</span>
+                        </div>
+                    </div>
+                    <div class="score-explanation">
+                        <h4 id="scoreTitle">Prompt Engineering Score</h4>
+                        <p id="scoreExplanation">Evaluating the instructions generated by the engine...</p>
+                    </div>
+                </div>
+
+                <!-- Prompt Engineering Tabs Card -->
+                <section class="card">
+                    <h3 class="card-title"><i class="fa-solid fa-terminal"></i> Prompt Engineering Details</h3>
+                    <div class="tab-container">
+                        <div class="tab-buttons" style="flex-wrap: wrap;">
+                            <button class="tab-btn active" data-tab="tab_prompt_used">
+                                <i class="fa-solid fa-circle" style="color: var(--primary);"></i> Prompt Used
+                            </button>
+                            <button class="tab-btn" data-tab="tab_prompt_analysis">
+                                <i class="fa-solid fa-chart-pie" style="color: #3b82f6;"></i> Prompt Analysis
+                            </button>
+                            <button class="tab-btn" data-tab="tab_prompt_structure">
+                                <i class="fa-solid fa-sitemap" style="color: #ec4899;"></i> Prompt Structure
+                            </button>
+                            <button class="tab-btn" data-tab="tab_prompt_construction">
+                                <i class="fa-solid fa-gears" style="color: #f59e0b;"></i> Prompt Construction
+                            </button>
+                        </div>
+
+                        <!-- TAB 1: Prompt Used & Prompt Components -->
+                        <div class="tab-panel active" id="tab_prompt_used">
+                            <div class="prompt-box-container">
+                                <button class="btn-copy" id="btnCopyPrompt"><i class="fa-solid fa-copy"></i> Copy</button>
+                                <pre id="promptOutput" class="code-box"></pre>
+                            </div>
+
+                            <!-- Prompt Components Breakdown -->
+                            <div class="components-section" style="margin-top: 30px;">
+                                <h4 style="font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 15px; border-bottom: 1px dashed var(--border-dark); padding-bottom: 8px;">
+                                    <i class="fa-solid fa-cubes"></i> Prompt Components
+                                </h4>
+                                <div style="display: flex; flex-direction: column; gap: 15px;">
+                                    <div class="component-block sys-prompt-card">
+                                        <div class="component-block-header">
+                                            <i class="fa-solid fa-server"></i> System Prompt
+                                        </div>
+                                        <div class="component-block-body" id="compSystem">-</div>
+                                    </div>
+                                    <div class="component-block user-params-card">
+                                        <div class="component-block-header">
+                                            <i class="fa-solid fa-sliders"></i> User Parameters 
+                                            <span class="contribution-badge">User Contribution</span>
+                                        </div>
+                                        <div class="component-block-body" id="compParams">-</div>
+                                    </div>
+                                    <div class="component-block user-inst-card">
+                                        <div class="component-block-header">
+                                            <i class="fa-solid fa-user-pen"></i> User Instructions
+                                            <span class="contribution-badge highlighted">User Contribution</span>
+                                        </div>
+                                        <div class="component-block-body" id="compInstructions">-</div>
+                                    </div>
+                                    <div class="component-block final-prompt-card">
+                                        <div class="component-block-header">
+                                            <i class="fa-solid fa-square-terminal"></i> Final Combined Prompt
+                                        </div>
+                                        <div class="component-block-body" id="compFinal">-</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 2: Prompt Analysis -->
+                        <div class="tab-panel" id="tab_prompt_analysis">
+                            <div class="analysis-grid">
+                                <div class="analysis-item">
+                                    <div class="analysis-label">Prompt Type</div>
+                                    <div class="analysis-value" id="analysisType">-</div>
+                                </div>
+                                <div class="analysis-item">
+                                    <div class="analysis-label">Role Persona</div>
+                                    <div class="analysis-value" id="analysisRole">-</div>
+                                </div>
+                                <div class="analysis-item">
+                                    <div class="analysis-label">Purpose</div>
+                                    <div class="analysis-value" id="analysisPurpose">-</div>
+                                </div>
+                                <div class="analysis-item">
+                                    <div class="analysis-label">Context Definition</div>
+                                    <div class="analysis-value" id="analysisContext">-</div>
+                                </div>
+                                <div class="analysis-item">
+                                    <div class="analysis-label">Constraints</div>
+                                    <div class="analysis-value" id="analysisConstraints">-</div>
+                                </div>
+                                <div class="analysis-item">
+                                    <div class="analysis-label">Format Specifications</div>
+                                    <div class="analysis-value" id="analysisFormat">-</div>
+                                </div>
+                                <div class="analysis-item full-width">
+                                    <div class="analysis-label">Expected Output Goal</div>
+                                    <div class="analysis-value" id="analysisExpected">-</div>
+                                </div>
+                                <div class="analysis-item full-width">
+                                    <div class="analysis-label">Design Rationale</div>
+                                    <div class="analysis-value" id="analysisRationale">-</div>
+                                </div>
+                                <div class="analysis-item full-width" style="border-left: 3px solid var(--secondary); background-color: rgba(236, 72, 153, 0.03);">
+                                    <div class="analysis-label"><i class="fa-solid fa-bolt"></i> Influence of Custom Instructions</div>
+                                    <div class="analysis-value" id="analysisInfluence">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 3: Prompt Structure visualizer -->
+                        <div class="tab-panel" id="tab_prompt_structure">
+                            <div class="visual-structure">
+                                <div class="structure-node role">
+                                    <div class="node-title">Role Persona</div>
+                                    <div class="node-desc" id="nodeRole">-</div>
+                                </div>
+                                <div class="structure-arrow"><i class="fa-solid fa-circle-down"></i></div>
+                                <div class="structure-node task">
+                                    <div class="node-title">Instructional Task</div>
+                                    <div class="node-desc" id="nodeTask">-</div>
+                                </div>
+                                <div class="structure-arrow"><i class="fa-solid fa-circle-down"></i></div>
+                                <div class="structure-node context">
+                                    <div class="node-title">Background Context</div>
+                                    <div class="node-desc" id="nodeContext">-</div>
+                                </div>
+                                <div class="structure-arrow"><i class="fa-solid fa-circle-down"></i></div>
+                                <div class="structure-node constraints">
+                                    <div class="node-title">Direct Constraints</div>
+                                    <div class="node-desc" id="nodeConstraints">-</div>
+                                </div>
+                                <div class="structure-arrow"><i class="fa-solid fa-circle-down"></i></div>
+                                <div class="structure-node output">
+                                    <div class="node-title">Expected Output Format</div>
+                                    <div class="node-desc" id="nodeOutput">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TAB 4: How the Prompt Was Built -->
+                        <div class="tab-panel" id="tab_prompt_construction">
+                            <h4 style="font-size: 1.1rem; font-weight: 600; text-align: center; color: var(--primary); margin-bottom: 25px;">
+                                How the Prompt Was Built
+                            </h4>
+                            <div class="visual-structure">
+                                <div class="structure-node role" style="border-left: 4px solid var(--primary); background-color: rgba(139, 92, 246, 0.05);">
+                                    <div class="node-title"><i class="fa-solid fa-user-ninja"></i> System Role</div>
+                                    <div class="node-desc" id="constSystem">-</div>
+                                </div>
+                                <div class="structure-arrow"><i class="fa-solid fa-arrow-down-long"></i></div>
+                                <div class="structure-node task" style="border-left: 4px solid #3b82f6; background-color: rgba(59, 130, 246, 0.05);">
+                                    <div class="node-title"><i class="fa-solid fa-sliders"></i> User Selections</div>
+                                    <div class="node-desc" id="constSelections">-</div>
+                                </div>
+                                <div class="structure-arrow"><i class="fa-solid fa-arrow-down-long"></i></div>
+                                <div class="structure-node constraints" style="border-left: 4px solid var(--secondary); background-color: rgba(236, 72, 153, 0.05);">
+                                    <div class="node-title"><i class="fa-solid fa-comment-medical"></i> Custom Instructions</div>
+                                    <div class="node-desc" id="constInstructions">-</div>
+                                </div>
+                                <div class="structure-arrow"><i class="fa-solid fa-arrow-down-long"></i></div>
+                                <div class="structure-node output" style="border-left: 4px solid var(--success); background-color: rgba(16, 185, 129, 0.05);">
+                                    <div class="node-title"><i class="fa-solid fa-square-terminal"></i> Final Prompt</div>
+                                    <div class="node-desc" id="constFinal">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Generated Questions Output Card -->
+                <section class="card">
+                    <h3 class="card-title"><i class="fa-solid fa-file-invoice"></i> AI Generated Assessment</h3>
+                    <div id="questionsOutput" class="scroll-output-container"></div>
+                    
+                    <!-- Actions Row -->
+                    <div class="action-panel">
+                        <button id="regenerateBtn" class="btn-secondary regenerate-btn">
+                            <i class="fa-solid fa-rotate"></i> Generate Another Set
+                        </button>
+                        <button id="downloadTxtBtn" class="btn-secondary">
+                            <i class="fa-solid fa-file-arrow-down"></i> Download TXT
+                        </button>
+                        <button id="downloadPdfBtn" class="btn-secondary">
+                            <i class="fa-solid fa-file-pdf"></i> Download PDF
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Interactive Feedback Card -->
+                <section class="card">
+                    <h3 class="card-title"><i class="fa-solid fa-star-half-stroke"></i> Evaluation & Feedback</h3>
+                    <div class="feedback-flex">
+                        <p>Rate the quality and alignment of this generation:</p>
+                        
+                        <!-- Star ratings container -->
+                        <div class="stars-rating" id="starsContainer">
+                            <i class="fa-solid fa-star star-icon" data-val="1"></i>
+                            <i class="fa-solid fa-star star-icon" data-val="2"></i>
+                            <i class="fa-solid fa-star star-icon" data-val="3"></i>
+                            <i class="fa-solid fa-star star-icon" data-val="4"></i>
+                            <i class="fa-solid fa-star star-icon" data-val="5"></i>
+                        </div>
+                        
+                        <!-- Checkbox ratings -->
+                        <p style="margin-top: 10px;">Select the quality metrics met by the response:</p>
+                        <div class="feedback-checkboxes">
+                            <label class="checkbox-label" for="chk_accurate">
+                                <input type="checkbox" id="chk_accurate"> Accurate Answers
+                            </label>
+                            <label class="checkbox-label" for="chk_helpful">
+                                <input type="checkbox" id="chk_helpful"> Pedagogically Helpful
+                            </label>
+                            <label class="checkbox-label" for="chk_needs_imp">
+                                <input type="checkbox" id="chk_needs_imp"> Needs Improvement
+                            </label>
+                        </div>
+
+                        <button id="submitFeedbackBtn" class="btn-secondary" style="margin-top: 15px; max-width: 250px;">
+                            Submit Evaluation
+                        </button>
+
+                        <p id="feedbackMessage" style="display: none; color: var(--success); font-weight: 500;">
+                            <i class="fa-solid fa-circle-check"></i> Thank you! Your feedback has been recorded in feedback.csv.
+                        </p>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- Prompt Engineering Tutorial / Flowchart -->
+        <section class="card" style="margin-top: 20px;">
+            <h3 class="card-title" style="border: none; margin-bottom: 0; padding-bottom: 0;">
+                <i class="fa-solid fa-graduation-cap"></i> How Prompt Engineering Works
+            </h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;">
+                Prompt engineering is the practice of structuring text inputs to guide a Generative AI model to produce specific, high-quality, and formatted outputs.
+            </p>
+            <div class="flowchart">
+                <div class="flowchart-step">
+                    <div class="flowchart-icon"><i class="fa-solid fa-keyboard"></i></div>
+                    <div class="flowchart-title">User Input</div>
+                    <div class="flowchart-desc">Topic, Text description, or uploaded PDF document.</div>
+                </div>
+                <div class="flowchart-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="flowchart-step">
+                    <div class="flowchart-icon"><i class="fa-solid fa-cube"></i></div>
+                    <div class="flowchart-title">Prompt Builder</div>
+                    <div class="flowchart-desc">Assembles variables, persona directives, and constraints.</div>
+                </div>
+                <div class="flowchart-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="flowchart-step">
+                    <div class="flowchart-icon"><i class="fa-solid fa-microchip"></i></div>
+                    <div class="flowchart-title">LLM Core</div>
+                    <div class="flowchart-desc">Groq Llama-3 / OpenAI models process the structured instructions.</div>
+                </div>
+                <div class="flowchart-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="flowchart-step">
+                    <div class="flowchart-icon"><i class="fa-solid fa-square-poll-horizontal"></i></div>
+                    <div class="flowchart-title">Questions</div>
+                    <div class="flowchart-desc">Formatted outputs matching target difficulty and format.</div>
+                </div>
+                <div class="flowchart-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="flowchart-step">
+                    <div class="flowchart-icon"><i class="fa-solid fa-comments"></i></div>
+                    <div class="flowchart-title">Feedback Loop</div>
+                    <div class="flowchart-desc">Continuous metric logging for prompt tuning.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>Built for the Prompt Engineering Internship Portfolio | PrepGen AI © 2026</p>
+        </footer>
+    </div>
+
+    <!-- Client-side PDF Generation scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
